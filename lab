@@ -1,0 +1,37 @@
+#!/bin/sh
+# ./lab data                  unpack the exact bugs of the published runs
+# ./lab rebuild               make the bugs again from the EvalPlus exercises
+# ./lab look [COUNT]          after a rebuild: read random bugs next to the working code
+# ./lab base                  let the original model try every bug, in the background
+# ./lab meter                 show its score and train the doubt meter
+# ./lab learn NAME            one practice round: practise, train, test (night1, night2, night3)
+# ./lab exam prepare|open     the final exam: prepare first, open once
+# ./lab status | stop         look at or stop the background work; starting again continues
+cd "$(dirname "$0")" || exit 1
+mkdir -p runs
+PY=.venv/bin/python
+PID=runs/base.pid
+run() { "$PY" -W ignore -m "second_guess.$@"; }
+running() { [ -f "$PID" ] && ps -p "$(cat "$PID")" -o command= 2>/dev/null | grep -Eq 'second_guess.(collect|night|exam)'; }
+# -s: stay awake on the charger, but sleep normally on battery so it never drains.
+background() {
+  if running; then echo "Something is already running. See ./lab status"; exit 1; fi
+  log="runs/$1.log"; shift
+  nohup caffeinate -s "$PY" -W ignore -m "$@" >> "$log" 2>&1 < /dev/null &
+  echo $! > "$PID"; echo "$log" > runs/current.log
+  echo "Started. It only computes on the charger. Follow it with: tail -f $log"
+}
+case "$1" in
+  data) run unpack ;;
+  rebuild) run source && run twins && run build_dataset && run practice ;;
+  look) run look ${2:+"$2"} ;;
+  base) background base second_guess.collect base --attempts 4 --only-on-charger ;;
+  meter) run score base && echo && run failing base && run train_meter base ;;
+  learn) [ -n "$2" ] || { echo "Which round? For example: ./lab learn night1"; exit 1; }
+    background "$2" second_guess.night "$2" ;;
+  exam) case "$2" in prepare|open) background "exam_$2" second_guess.exam "$2" ;; *) echo "Choose: ./lab exam prepare, and then ./lab exam open"; exit 1 ;; esac ;;
+  status) if running; then echo "Running."; else echo "Not running."; fi
+    [ -f runs/current.log ] && tail -n 3 "$(cat runs/current.log)" ;;
+  stop) if running; then kill "$(cat "$PID")"; echo "Stopped. Finished work is kept."; else echo "Nothing was running."; fi ;;
+  *) sed -n '2,9s/^# //p' "$0" ;;
+esac

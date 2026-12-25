@@ -1,0 +1,44 @@
+{
+ "current": "night1",
+ "history": [
+  {
+   "name": "night1",
+   "against": "base",
+   "bugs": 98,
+   "exercises": 58,
+   "ships": true,
+   "current": 0.461734693877551,
+   "challenger": 0.5153061224489796,
+   "gain": 0.05357142857142857,
+   "at_least": 0.008152173913043478,
+   "extra_wrong_green": 0.00510204081632653,
+   "why": "demonstrably better"
+  },
+  {
+   "name": "night2",
+   "against": "night1",
+   "bugs": 98,
+   "exercises": 58,
+   "ships": false,
+   "current": 0.5153061224489796,
+   "challenger": 0.5127551020408163,
+   "gain": -0.002551020408163265,
+   "at_least": -0.05325424336600526,
+   "extra_wrong_green": -0.017857142857142856,
+   "why": "not demonstrably better"
+  },
+  {
+   "name": "night3",
+   "against": "night1",
+   "bugs": 98,
+   "exercises": 58,
+   "ships": false,
+   "current": 0.5153061224489796,
+   "challenger": 0.5127551020408163,
+   "gain": -0.002551020408163265,
+   "at_least": -0.04292929292929293,
+   "extra_wrong_green": -0.015306122448979591,
+   "why": "not demonstrably better"
+  }
+ ]
+}

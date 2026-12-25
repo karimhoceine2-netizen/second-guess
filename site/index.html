@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Guess</title>
+<meta name="description" content="A small AI fixed these bugs and the test passed. Can you tell which fixes are still wrong?">
+<style>
+:root{--pass:#0a7a3f;--fail:#c4281c;--ink:#0d1512;--paper:#fff;--soft:#eef3f0;--mark:#d3f0de;--field:var(--pass)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-padding-top:16px}
+body{background:var(--paper);color:var(--ink);font:500 17px/1.55 system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:ui-monospace,Menlo,monospace}
+.band{padding:clamp(22px,3.4vw,52px) max(5vw,16px)}
+.in{max-width:1180px;margin-inline:auto}
+#game{background:var(--field);color:#fff;transition:background-color .35s ease-out;min-height:100svh;display:flex;flex-direction:column}
+#game.wrong{--field:var(--fail)}
+#game .in{width:100%}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:clamp(18px,3vw,38px)}
+.top b{font-size:20px}
+h1{font-size:clamp(34px,5.4vw,64px);line-height:1.02;letter-spacing:-.025em;text-wrap:balance;margin-bottom:.5em;min-height:1.02em}
+.play{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3.4vw,48px);align-items:start}
+.goal{white-space:pre-wrap;overflow-wrap:anywhere}
+.label{font-size:15px;opacity:.86;margin-bottom:4px}
+.test{margin-top:20px}
+.test code,.out code{white-space:pre-wrap}
+.test code{display:block;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.sheet{background:var(--paper);color:var(--ink);border-radius:6px;overflow:hidden}
+.sheet pre{overflow-x:auto;font-size:14.5px;line-height:1.65;padding:16px 0}
+.sheet span{display:block;padding:0 20px;min-width:max-content;min-height:1.65em}
+.sheet .new{background:var(--mark)}
+.key{font-size:14px;padding:10px 20px;background:var(--soft)}
+.key i{display:inline-block;width:14px;height:14px;background:var(--mark);outline:1px solid #8fcfa8;vertical-align:-2px;margin-right:6px}
+.act{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+button{font-family:inherit;font-size:18px;font-weight:700;line-height:1.2;min-height:56px;padding:14px 26px;border-radius:6px;border:2px solid #fff;background:#fff;color:var(--ink);cursor:pointer;transition:transform .12s ease-out}
+button.line{background:transparent;color:#fff}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main :focus-visible{outline-color:var(--ink)}
+#game :focus-visible{outline-color:#fff}
+.out{margin-top:22px;display:grid;gap:14px}
+.out code{display:block;font-size:15px;overflow-wrap:anywhere}
+.meter{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.meter strong{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+h2{font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.02em;max-width:19em;text-wrap:balance}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3.4vw,48px);margin-top:28px}
+.steps h3{font-size:21px;line-height:1.2;margin-bottom:8px}
+.dark{background:var(--ink);color:#fff}
+.dark p{max-width:62ch;margin-top:16px}
+.runs{width:100%;border-collapse:collapse;margin-top:28px;font-variant-numeric:tabular-nums}
+.runs caption{text-align:left;margin-bottom:14px;max-width:62ch}
+.runs th,.runs td{text-align:left;padding:12px 20px 12px 0;border-top:1px solid #cfdad4;vertical-align:middle}
+.runs thead th{border-top:0;font-size:15px;font-weight:500}
+.runs .bar{width:46%}
+.runs .bar div{display:flex;align-items:center;gap:12px}
+.runs .bar i{display:block;flex:0 0 calc(var(--v)*1.4%);height:22px;background:#9fb0a7;border-radius:3px}
+.runs .kept i{background:var(--pass)}
+.after{max-width:62ch;margin-top:20px}
+footer{font-size:15px}
+footer a{color:inherit}
+@media(max-width:820px){.play,.steps{grid-template-columns:minmax(0,1fr)}button{flex:1 1 150px}#game{min-height:0}}
+@media(max-width:560px){.exam thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}.exam tr{display:grid;grid-template-columns:auto auto 1fr;border-top:1px solid #cfdad4;padding:12px 0}.exam tbody th,.exam td{border:0;padding:3px 10px 3px 0}.exam tbody th,.exam td:nth-child(n+4){grid-column:1/-1}.exam td:nth-child(3)::before{content:'to ';}.exam td:nth-child(4)::before{content:'Margin: '}.exam td:last-child{font-weight:700}.runs th,.runs td{padding-right:10px;font-size:15px}.runs .bar{width:38%}.runs .bar i{height:16px;flex-basis:calc(var(--v)*.95%)}.runs .bar div{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="game" class="band"><div class="in">
+  <div class="top"><b>Second Guess</b><span id="score" aria-live="polite"></span></div>
+  <h1 id="title" aria-live="polite">The test is green. Is the fix right?</h1>
+  <div class="play">
+    <div>
+      <p class="label">What the code should do</p>
+      <p class="goal" id="goal"></p>
+      <div class="test"><p class="label">The one test the AI could see, now passing</p><code id="test"></code></div>
+    </div>
+    <div>
+      <div class="sheet"><pre tabindex="0" aria-label="The AI's fix"><code id="code"></code></pre><p class="key"><i></i>Lines the AI changed</p></div>
+      <div class="act" id="ask"><button id="yes">It is right</button><button id="no" class="line">It is still wrong</button></div>
+      <div class="out" id="out" hidden>
+        <div id="broken" hidden><p class="label">It breaks on this input</p><code id="input"></code><p class="label" style="margin-top:10px">The answer should be</p><code id="expected"></code></div>
+        <p id="tests"></p>
+        <div class="meter" id="meter" hidden><strong id="chance"></strong><span id="verdict"></span></div>
+        <div class="act"><button id="next">Next fix</button></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+<main>
+<section class="band"><div class="in">
+  <h2>A passing test only proves the code works for that test</h2>
+  <div class="steps">
+    <div><h3>A small AI fixes a bug</h3><p>It sees the broken code, a description and one failing test. It never sees the hidden tests.</p></div>
+    <div><h3>A meter estimates the risk</h3><p>The doubt meter looks at how sure the AI was of each word, and at the numbers inside it. It then estimates whether the fix is truly right.</p></div>
+    <div><h3>Then it decides</h3><p>Accept the fix, use another attempt, or ask a human to look. Fixes that pass every hidden test become practice for the next version.</p></div>
+  </div>
+</div></section>
+<section class="band" style="background:var(--soft)"><div class="in">
+  <h2>It practised three times. Only the first version was kept.</h2>
+  <table class="runs">
+    <caption>After each round, the new version had to beat the current one on the same 98 bugs, with four attempts each. None of those exercises were used for practice.</caption>
+    <thead><tr><th scope="col">Version</th><th scope="col">Truly right</th><th scope="col">Green but wrong</th><th scope="col">Decision</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Before practice</th><td class="bar"><div><i style="--v:46.2"></i>46%</div></td><td>13%</td><td>Start</td></tr>
+      <tr class="kept"><th scope="row">Round 1</th><td class="bar"><div><i style="--v:51.5"></i>52%</div></td><td>13%</td><td>Kept</td></tr>
+      <tr><th scope="row">Round 2</th><td class="bar"><div><i style="--v:51.3"></i>51%</div></td><td>11%</td><td>Rejected</td></tr>
+      <tr><th scope="row">Round 3</th><td class="bar"><div><i style="--v:51.3"></i>51%</div></td><td>12%</td><td>Rejected</td></tr>
+    </tbody>
+  </table>
+  <p class="after">Rounds 2 and 3 were not measurably better than round 1. The limit of three rounds was set in advance, so a version could not win by trying until it got lucky.</p>
+</div></section>
+<section class="band"><div class="in">
+  <h2>The final exam did not prove it works</h2>
+  <table class="runs exam">
+    <caption>128 new bugs, kept closed until the end and opened once. The two questions and the pass mark were fixed before the last practice round finished.</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Margin on the change</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Does practice give more right fixes?</th><td>55%</td><td>59%</td><td>&minus;0.5 to +8.7 points</td><td>Not proven</td></tr>
+      <tr><th scope="row">Does the meter let fewer wrong fixes through?</th><td>14%</td><td>11%</td><td>&minus;2.8 to +10.4 points fewer</td><td>Not proven</td></tr>
+    </tbody>
+  </table>
+  <p class="after">Both moved the right way, but luck could still explain it. The same training, repeated twice, gained 1.6 and 3.9 points. The second question assumes a human checks one in five bugs, and compares the meter with taking the first fix that passes the test.</p>
+</div></section>
+<section class="band dark"><div class="in">
+  <h2>What this does not show</h2>
+  <p>The bugs are small, made on purpose, in short Python functions. The exercises are public, so the AI may have seen correct solutions before. Results here say something about small mistakes, not about all software.</p>
+  <p>In this game half of the fixes are wrong. In the full run it was about one in five. Reading the numbers inside the AI did not make the meter measurably better than simple signals, such as how sure it was of each word.</p>
+</div></section>
+</main>
+<footer class="band"><div class="in">Every fix here is a recorded attempt by Qwen3.5-2B, an open model. Exercises come from HumanEval+ and MBPP+ (EvalPlus, Apache 2.0).</div></footer>
+<script src="rounds.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),rounds=window.ROUNDS||[];
+const USUAL=.8; // Share of green fixes that were right while the meter learned. Below it, the meter is warning.
+let at=0,you=0,meter=0,metered=0,played=0;
+const say=(id,text)=>{$(id).textContent=text};
+function score(){
+  say('score',!played?`${rounds.length} real attempts`:`You ${you} of ${played}`+(metered?`, meter ${meter} of ${metered}`:''));
+}
+function show(){
+  const r=rounds[at];
+  $('game').classList.remove('wrong');
+  say('title','The test is green. Is the fix right?');say('goal',r.goal);say('test',r.test);
+  $('code').replaceChildren(...r.code.split('\n').map((line,i)=>{
+    const s=document.createElement('span');s.textContent=line;if(r.changed.includes(i))s.className='new';return s;
+  }));
+  $('ask').hidden=false;$('out').hidden=true;score();
+}
+function guess(right){
+  const r=rounds[at],good=right===r.right;
+  played++;you+=good;
+  if(r.chance!==null){metered++;meter+=(r.chance>=USUAL)===r.right}
+  $('game').classList.toggle('wrong',!r.right);
+  say('title',r.right?(good?'Yes. It really is right.':'It was right after all.'):(good?'Good catch. It is wrong.':'Green test, wrong fix.'));
+  $('broken').hidden=r.right;
+  if(!r.right){say('input',r.input);say('expected',r.expected)}
+  say('tests',r.right?`It passes all ${r.hidden} hidden tests.`:`It fails ${r.failed} of ${r.hidden} hidden tests.`);
+  $('meter').hidden=r.chance===null;
+  if(r.chance!==null){say('chance',Math.round(r.chance*100)+'%');say('verdict',r.chance>=USUAL?'sure it is right, says the doubt meter. It trusts this fix.':'sure it is right, says the doubt meter. That is below its usual 80%, so it has doubts.')}
+  $('ask').hidden=true;$('out').hidden=false;
+  say('next',at+1<rounds.length?'Next fix':'Play again');
+  score();$('next').focus({preventScroll:true});
+}
+$('yes').onclick=()=>guess(true);
+$('no').onclick=()=>guess(false);
+$('next').onclick=()=>{
+  if(++at===rounds.length){at=you=meter=metered=played=0}
+  show();$('yes').focus({preventScroll:true});
+  if($('game').getBoundingClientRect().top<0)$('game').scrollIntoView();
+};
+if(rounds.length)show();else{say('title','No recorded attempts yet');$('ask').hidden=true}
+}
+</script>
+</body>
+</html>

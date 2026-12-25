@@ -1,0 +1,9 @@
+Second Guess
+Copyright 2026 Karim Hoceine
+
+The .gz files in results/, results/exam_scores.json and site/rounds.js contain exercises, tests and code derived
+from HumanEval+ and MBPP+ by EvalPlus (https://github.com/evalplus/evalplus), licensed under Apache 2.0.
+Changes: exercises that could not run as plain values were left out, and one mistake was put into each solution.
+
+The recorded attempts were written by Qwen3.5-2B (https://huggingface.co/Qwen/Qwen3.5-2B), licensed under
+Apache 2.0. The model itself is not part of this repository.
