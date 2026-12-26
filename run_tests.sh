@@ -7,7 +7,8 @@ pids=""
 export OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
 for group in test_harness.Labels test_harness.Sandbox test_harness.BrokenSetup test_harness.Judging \
              test_decide.Choosing test_meter.Maths test_meter.Rules test_meter.Signal test_meter.Trap test_meter.CheapOnly test_meter.Difficulty test_meter.ClearCases \
-             test_learning.Lora test_learning.Gate test_learning.Night test_exam.Versions test_exam.Opening; do
+             test_learning.Lora test_learning.Gate test_learning.Night test_exam.Versions test_exam.Opening \
+             test_cross_check.Checking test_cross_check.LookAlikes test_cross_check.Values test_cross_check.Exam test_cross_check.Exercises; do
   "$PY" -W ignore -m unittest "$group" & pids="$pids $!"
 done
 status=0

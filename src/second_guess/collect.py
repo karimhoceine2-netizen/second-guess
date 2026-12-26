@@ -20,7 +20,7 @@ import numpy as np
 import torch
 
 from .agent import Agent
-from .dataset import Row, load_rows
+from .dataset import TASKS, TASKS_2, Row, load_rows
 from .practice import practice_file
 from .prompt import build_prompt
 from .source import ROOT
@@ -98,10 +98,11 @@ def main() -> None:
     parser.add_argument("--version", help="trained version under models/versions/, without its extension")
     parser.add_argument("--practice", type=int, help="use the extra practice bugs of this night")
     parser.add_argument("--salt", default="", help="any text; another text gives other attempts")
-    parser.add_argument("--open-final-exam", action="store_true", help="only for exam.py: also load the exam bugs")
+    parser.add_argument("--second", action="store_true", help="use the bugs of the second exam")
+    parser.add_argument("--open-final-exam", action="store_true", help="only for exam.py and exam2.py: also load the exam bugs")
     options = parser.parse_args()
-    if "final" in options.splits and not options.open_final_exam:
-        raise SystemExit("the final exam is closed; exam.py opens it once")
+    if any(split.startswith("final") for split in options.splits) and not options.open_final_exam:
+        raise SystemExit("this exam is closed; exam.py and exam2.py open them once")
     version = ROOT / "models" / "versions" / f"{options.version}.safetensors" if options.version else None
 
     folder = ROOT / "runs" / options.name
@@ -113,7 +114,7 @@ def main() -> None:
             time.sleep(min(30, max(0.1, (start - datetime.now()).total_seconds())))
     stop = _next(options.stop_at) if options.stop_at else None
 
-    rows = sorted((r for r in (load_rows(path=practice_file(options.practice)) if options.practice else load_rows(options.open_final_exam)) if r.split in options.splits), key=lambda row: _number("order" + row.task.id))
+    rows = sorted((r for r in (load_rows(path=practice_file(options.practice)) if options.practice else load_rows(options.open_final_exam, TASKS_2 if options.second else TASKS)) if r.split in options.splits), key=lambda row: _number("order" + row.task.id))
     todo = [row for row in rows if not (folder / f"{row.task.id}.json").exists()]
     print(f"{len(rows)} tasks, {len(rows) - len(todo)} already done", flush=True)
     agent, counts, clock, failures = Agent(version=version), Counter(), time.monotonic(), 0

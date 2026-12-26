@@ -1,0 +1,60 @@
+{
+ "opened": "2026-12-26 03:02",
+ "fingerprint": {
+  "cross_check.py": "7a1c95e7b06c6cb0d8ba6837cef7627f9d7cbd16d03b998d39c345006d57edb0",
+  "exam2.py": "fd20e9beb98f5d2726d950a2606e75dd06b9c2d1f4490fb4a3133b04a9c1bb36",
+  "sandbox.py": "fcc3c9c3885346c06cb689b71430f3d91f6f29942fb3b3dbe0cdabb903ba7aef",
+  "_child.py": "1417baf29e82df3aa38450af697ca0006bd3130b63e0760387e889d1d4751577",
+  "verdict.py": "5020153c4772123de4d85fbf33b6be8020b0043eedcbc97fd86a62004778a4cb",
+  "prompt.py": "81b9f8136bb2fa4b8dd7f0acdf54b4e58bc446526037e66d3930ef23efe30668",
+  "tasks_2.jsonl": "ee146ebaf64c1bdcd67dd0f9b6039497797300f1237c05977a65f5910094efac"
+ },
+ "bugs": 300,
+ "with_green": 266,
+ "first_green_wrong": 74,
+ "questions": 123,
+ "with_one_question": {
+  "approved": 144,
+  "approved_wrong": 7,
+  "human_reads_code": 122,
+  "fewer_wrong": {
+   "value": 0.2295843776106934,
+   "margin": [
+    0.16995074491785017,
+    0.2922933241534068
+   ],
+   "proven": true
+  },
+  "stopped": {
+   "value": 0.9054054054054054,
+   "margin": [
+    0.8205128205128205,
+    0.9733333333333334
+   ]
+  }
+ },
+ "almost_solved": true,
+ "without_human": {
+  "approved": 94,
+  "approved_wrong": 4,
+  "human_reads_code": 172,
+  "fewer_wrong": {
+   "value": 0.2356422972324428,
+   "margin": [
+    0.17026928225848126,
+    0.30297128363076364
+   ],
+   "proven": true
+  },
+  "stopped": {
+   "value": 0.9459459459459459,
+   "margin": [
+    0.8783783783783784,
+    1.0
+   ]
+  }
+ },
+ "meter": {
+  "wrong": 0.05864197530864198
+ }
+}

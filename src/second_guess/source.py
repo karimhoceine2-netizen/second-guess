@@ -82,9 +82,9 @@ def prepare() -> int:
     return len(found)
 
 
-def load_exercises() -> list[Exercise]:
+def load_exercises(path: Path = EXERCISES) -> list[Exercise]:
     exercises = []
-    with EXERCISES.open() as file:
+    with path.open() as file:
         for line in file:
             family, description, entry, code, cases = json.loads(line)
             parsed = tuple(Case(ast.literal_eval(a), ast.literal_eval(b)) for a, b in cases)

@@ -5,5 +5,8 @@ The .gz files in results/, results/exam_scores.json and site/rounds.js contain e
 from HumanEval+ and MBPP+ by EvalPlus (https://github.com/evalplus/evalplus), licensed under Apache 2.0.
 Changes: exercises that could not run as plain values were left out, and one mistake was put into each solution.
 
+results/exam2.jsonl.gz holds only names, verdicts and which fixes agreed for exercises from LeetCodeDataset
+(https://github.com/newfacade/LeetCodeDataset), licensed under Apache 2.0. It contains no exercise texts or tests.
+
 The recorded attempts were written by Qwen3.5-2B (https://huggingface.co/Qwen/Qwen3.5-2B), licensed under
 Apache 2.0. The model itself is not part of this repository.

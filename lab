@@ -5,7 +5,8 @@
 # ./lab base                  let the original model try every bug, in the background
 # ./lab meter                 show its score and train the doubt meter
 # ./lab learn NAME            one practice round: practise, train, test (night1, night2, night3)
-# ./lab exam prepare|open     the final exam: prepare first, open once
+# ./lab exam prepare|open     the first exam: prepare first, open once
+# ./lab exam2 prepare|open    the second exam, where fixes check each other (needs base and night1)
 # ./lab status | stop         look at or stop the background work; starting again continues
 cd "$(dirname "$0")" || exit 1
 mkdir -p runs
@@ -30,8 +31,9 @@ case "$1" in
   learn) [ -n "$2" ] || { echo "Which round? For example: ./lab learn night1"; exit 1; }
     background "$2" second_guess.night "$2" ;;
   exam) case "$2" in prepare|open) background "exam_$2" second_guess.exam "$2" ;; *) echo "Choose: ./lab exam prepare, and then ./lab exam open"; exit 1 ;; esac ;;
+  exam2) case "$2" in prepare) run leetcode && run exam2 build ;; open) background exam2 second_guess.exam2 open ;; *) echo "Choose: ./lab exam2 prepare, and then ./lab exam2 open"; exit 1 ;; esac ;;
   status) if running; then echo "Running."; else echo "Not running."; fi
     [ -f runs/current.log ] && tail -n 3 "$(cat runs/current.log)" ;;
   stop) if running; then kill "$(cat "$PID")"; echo "Stopped. Finished work is kept."; else echo "Nothing was running."; fi ;;
-  *) sed -n '2,9s/^# //p' "$0" ;;
+  *) sed -n '2,10s/^# //p' "$0" ;;
 esac

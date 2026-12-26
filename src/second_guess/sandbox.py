@@ -93,14 +93,39 @@ def run_cases(
     return _run(code, entry, cases, timeout, memory_mb)
 
 
+def run_values(code: str, entry: str, inputs: list[str], timeout: float = 5.0, memory_mb: int = 512) -> list[str]:
+    """What the code answers on every input, as text. No expected answers are needed.
+
+    A crash and a missing answer are answers too: two fixes that both crash do agree.
+    """
+    check_sandbox()
+    raw, _, _ = _execute(code, entry, inputs, timeout, memory_mb)
+    answers = ["no answer"] * len(inputs)
+    for line in raw.decode(errors="replace").splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        index = row.get("case") if isinstance(row, dict) else None
+        if type(index) is int and 0 <= index < len(inputs) and answers[index] == "no answer":
+            answers[index] = str(row["value"]) if "value" in row else "crash"
+    return answers
+
+
 def _run(
     code: str, entry: str, cases: tuple[Case, ...], timeout: float, memory_mb: int
 ) -> Outcome:
+    raw, reason, cpu = _execute(code, entry, [repr(c.args) for c in cases], timeout, memory_mb)
+    return replace(_judge(raw, cases, reason, (False,) * len(cases)), cpu_seconds=cpu)
+
+
+def _execute(
+    code: str, entry: str, inputs: list[str], timeout: float, memory_mb: int
+) -> tuple[bytes, str, float]:
     if sys.platform != "darwin":
         raise RuntimeError("This sandbox only supports macOS; Linux needs its own backend.")
     python = os.path.realpath(sys.executable)
-    job = json.dumps({"code": code, "entry": entry, "inputs": [repr(c.args) for c in cases]})
-    failed = (False,) * len(cases)
+    job = json.dumps({"code": code, "entry": entry, "inputs": inputs})
 
     with tempfile.TemporaryDirectory(prefix="second-guess-") as folder:
         workdir = os.path.realpath(folder)
@@ -160,7 +185,7 @@ def _run(
         reader.join(timeout=2)
         process.stdout.close()
 
-    return replace(_judge(b"".join(chunks), cases, reason, failed), cpu_seconds=cpu)
+    return b"".join(chunks), reason, cpu
 
 
 def _judge(raw: bytes, cases: tuple[Case, ...], reason: str, failed: tuple[bool, ...]) -> Outcome:

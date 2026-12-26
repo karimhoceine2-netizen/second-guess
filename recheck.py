@@ -4,7 +4,7 @@
 This shares no code with src/, so a mistake there is not simply repeated here.
 
     python3 recheck.py           recompute every number (a few seconds)
-    python3 recheck.py --judge   also run all exam attempts against the hidden tests again (macOS, needs the project installed)
+    python3 recheck.py --judge   also run all attempts of the first exam against the hidden tests again (macOS, needs the project installed)
 """
 
 import gzip
@@ -116,8 +116,50 @@ def main():
     low, high = gains[int(DRAWS * 0.0125)], gains[int(DRAWS * 0.9875) - 1]
     print(f"  fewer wrong fixes with the meter: {gain:+.1%} ({low:+.1%} to {high:+.1%})  {'proven' if low > 0 else 'not proven'}")
 
+    second_exam()
+
     if "--judge" in sys.argv:
         judge(runs, exam_runs)
+
+
+def second_exam():
+    """Repeat every decision of the second exam from the recorded answers, without running any code."""
+    counted = []  # (exercise, first green is wrong, approved, approved but wrong, a question was asked)
+    for bug in lines("exam2.jsonl.gz"):
+        green = [label == "correct" for label in bug["labels"] if label != "visible_failed"]
+        if not green:
+            continue
+        approved, asked = None, False
+        if len(green) >= 3:
+            left, columns = range(len(green)), bug["answers"]
+            split = [(place >= bug["look_alikes"], max(Counter(c).values()), place) for place, c in enumerate(columns) if len(set(c)) > 1]
+            if split:
+                asked, place = True, min(split)[2]
+                if bug["working_code"] is not None:  # None: the question was not allowed, so nobody drops out.
+                    left = [fix for fix in left if columns[place][fix] == str(bug["working_code"])]
+                columns = columns[:place] + columns[place + 1:]
+            if len(left) >= 3 and all(len({c[fix] for fix in left}) == 1 for c in columns):
+                approved = left[0]
+        counted.append((bug["exercise"], not green[0], approved is not None, approved is not None and not green[approved], asked))
+
+    def rates(rows):
+        _, wrong, accepted, slipped, _ = zip(*rows)
+        return sum(wrong) / len(rows) - sum(slipped) / sum(accepted), 1 - sum(slipped) / sum(wrong)
+
+    wrong, accepted, slipped, asked = map(sum, list(zip(*counted))[1:])
+    print(f"\nSecond exam: {len(counted)} bugs with a green fix, from {len({row[0] for row in counted})} exercises")
+    print(f"  first green fix     {wrong} of {len(counted)} wrong ({wrong / len(counted):.1%})")
+    print(f"  approved fixes      {slipped} of {accepted} wrong ({slipped / accepted:.1%}), {asked} short questions, a human reads {len(counted) - accepted}")
+    rng = random.Random(3)
+    drawn = [rates(rng.choices(counted, k=len(counted))) for _ in range(DRAWS)]
+    for place, (name, bar) in enumerate((("fewer wrong fixes", 0), ("wrong fixes stopped", 0.8))):
+        values = sorted(row[place] for row in drawn)
+        low, high = values[int(DRAWS * 0.0125)], values[int(DRAWS * 0.9875) - 1]
+        value = rates(counted)[place]
+        goal = "proven" if low > 0 else "not proven"
+        if place:
+            goal = "goal reached" if value >= 0.9 and low >= bar else "goal missed"
+        print(f"  {name:<20}{value:.1%} ({low:.1%} to {high:.1%})  {goal}")
 
 
 def judge(runs, names):

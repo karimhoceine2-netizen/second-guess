@@ -11,6 +11,7 @@ from .source import ROOT
 from .task import Case, Task
 
 TASKS = ROOT / "data" / "tasks.jsonl"
+TASKS_2 = ROOT / "data" / "tasks_2.jsonl"  # Second exam, from exercises that were never used before.
 
 
 @dataclass(frozen=True)
@@ -22,12 +23,12 @@ class Row:
 
 
 def load_rows(open_final_exam: bool = False, path: Path = TASKS) -> list[Row]:
-    """The final exam stays out unless someone asks for it by name."""
+    """An exam stays out unless someone asks for it by name."""
     rows = []
     with path.open() as file:
         for line in file:
             raw = json.loads(line)
-            if raw["split"] == "final" and not open_final_exam:
+            if raw["split"].startswith("final") and not open_final_exam:
                 continue
             visible, hidden = (
                 tuple(Case(literal_eval(c["args"]), literal_eval(c["expected"])) for c in raw[key])
