@@ -10,7 +10,8 @@ tested on a single date, 11 March 2000. It passed, and it also accepts 31 Februa
 
 This is not only a problem of small models. [METR](https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/)
 found that maintainers would not merge about half of the AI changes that passed the tests, for bugs but also for code
-quality. [Another study](https://arxiv.org/abs/2503.15223) counted only patches that were really wrong, and found 7.8%.
+quality. [Another study](https://arxiv.org/abs/2503.15223) counted only patches that were really wrong: 7.8% failed once
+every test was run, and the authors estimate about 11% after a closer look.
 
 - **First idea: a doubt meter and extra training.** The numbers got better, but the exam could not prove it.
 - **Second idea: let the fixes check each other**, and ask a human one short question when they disagree. On 300 new
